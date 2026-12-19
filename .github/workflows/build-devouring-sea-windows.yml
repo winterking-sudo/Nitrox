@@ -1,0 +1,41 @@
+name: Build THE DEVOURING SEA Nitrox for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - devouring-sea-development
+    paths:
+      - 'Nitrox.Launcher/**'
+      - 'NitroxClient/**'
+      - 'Nitrox.Server.Subnautica/**'
+      - '.github/workflows/build-devouring-sea-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Publish Nitrox launcher
+        run: dotnet publish Nitrox.Launcher/Nitrox.Launcher.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false --output ./publish
+
+      - name: Package Windows launcher
+        shell: pwsh
+        run: Compress-Archive -Path ./publish/* -DestinationPath ./THE-DEVOURING-SEA-Nitrox-Windows.zip -Force
+
+      - name: Upload launcher ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-DEVOURING-SEA-Nitrox-Windows
+          path: ./THE-DEVOURING-SEA-Nitrox-Windows.zip
+          if-no-files-found: error
